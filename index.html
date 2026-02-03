@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Teacher ID Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .id-card-container {
+            perspective: 1000px;
+        }
+
+        #id-card {
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-header-bg {
+            height: 120px;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            position: absolute;
+            top: 0;
+            width: 100%;
+            z-index: 0;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 10;
+            padding: 24px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-placeholder {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-img-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid white;
+            margin: 20px auto 10px;
+            overflow: hidden;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .data-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .data-value {
+            font-size: 0.95rem;
+            color: #111827;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .validity-badge {
+            background: #ecfdf5;
+            color: #059669;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Teacher ID Card Generator</h1>
+            <p class="text-gray-500 mt-2">Create professional identification for your staff instantly.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            
+            <!-- Settings Panel -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
+                <h2 class="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    Card Details
+                </h2>
+
+                <div class="space-y-5">
+                    <!-- School Name -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">School Name</label>
+                        <input type="text" id="input-school" placeholder="International Excellence Academy" 
+                               class="w-full px-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+                    </div>
+
+                    <!-- Teacher Name -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Full Teacher Name</label>
+                        <input type="text" id="input-name" placeholder="Prof. Jane Doe" 
+                               class="w-full px-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+                    </div>
+
+                    <!-- Photo Upload -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Teacher Photo</label>
+                        <input type="file" id="input-photo" accept="image/*"
+                               class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-all cursor-pointer">
+                    </div>
+
+                    <!-- Logo Upload -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">School Logo (Top Right)</label>
+                        <input type="file" id="input-logo" accept="image/*"
+                               class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-all cursor-pointer">
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="pt-4 grid grid-cols-2 gap-4">
+                        <button onclick="regenerateAutomaticFields()" class="flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-xl transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Shuffle Data
+                        </button>
+                        <button onclick="downloadIDCard()" class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-blue-200 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download PNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="flex flex-col items-center">
+                <h2 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Live Preview</h2>
+                
+                <div class="id-card-container">
+                    <div id="id-card">
+                        <div class="card-header-bg"></div>
+                        
+                        <div class="card-content">
+                            <!-- Header: School and Logo -->
+                            <div class="flex justify-between items-start">
+                                <div class="max-w-[180px]">
+                                    <h3 id="display-school" class="text-white font-bold text-sm leading-tight drop-shadow-sm">NATIONAL TEACHER ACADEMY</h3>
+                                </div>
+                                <div id="logo-container" class="logo-placeholder">
+                                    <!-- Default SVG Logo -->
+                                    <svg id="default-logo" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                                        <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                                    </svg>
+                                    <img id="custom-logo" class="hidden h-full w-full object-contain rounded-lg" src="" alt="School Logo">
+                                </div>
+                            </div>
+
+                            <!-- Profile Image -->
+                            <div class="profile-img-container">
+                                <img id="display-photo" src="https://ui-avatars.com/api/?name=Teacher&background=random&size=200" alt="Teacher Photo" class="w-full h-full object-cover">
+                            </div>
+
+                            <!-- Teacher Name -->
+                            <div class="text-center mt-2 mb-6">
+                                <h2 id="display-name" class="text-xl font-bold text-gray-800 tracking-tight">Dr. Albert Smith</h2>
+                                <p class="text-blue-600 font-semibold text-xs tracking-widest uppercase mt-1">Certified Educator</p>
+                            </div>
+
+                            <!-- Details Grid -->
+                            <div class="grid grid-cols-2 gap-y-1 gap-x-4 border-t border-gray-100 pt-4">
+                                <div>
+                                    <p class="data-label">Subject</p>
+                                    <p id="display-subject" class="data-value">Mathematics</p>
+                                </div>
+                                <div>
+                                    <p class="data-label">ID Number</p>
+                                    <p id="display-id" class="data-value font-mono">TCH-882193</p>
+                                </div>
+                                <div>
+                                    <p class="data-label">Blood Group</p>
+                                    <p id="display-blood" class="data-value">B+</p>
+                                </div>
+                                <div>
+                                    <p class="data-label">Validity</p>
+                                    <p class="data-value"><span class="validity-badge">DEC 2030</span></p>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="mt-auto flex justify-between items-end">
+                                <div>
+                                    <div class="w-24 h-8 border-b border-gray-300"></div>
+                                    <p class="text-[10px] text-gray-400 mt-1 italic">Principal Signature</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] font-bold text-gray-300 uppercase tracking-tighter">ID-SYS VERIFIED</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-gray-400 text-xs text-center max-w-xs">
+                    * Use high-quality photos for the best results. The ID format is standardized for 2030 compliance.
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Processing Modal -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-6 rounded-2xl shadow-2xl flex flex-col items-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
+            <p class="mt-4 font-bold text-gray-700">Generating High-Res PNG...</p>
+        </div>
+    </div>
+
+    <script>
+        // Data arrays for automatic generation
+        const subjects = ["Mathematics", "Physical Education", "Chemistry", "World History", "Literature", "Computer Science", "Biology", "Economics", "Fine Arts", "Music", "Philosophy", "Linguistics"];
+        const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+        // Input Elements
+        const inputSchool = document.getElementById('input-school');
+        const inputName = document.getElementById('input-name');
+        const inputPhoto = document.getElementById('input-photo');
+        const inputLogo = document.getElementById('input-logo');
+
+        // Display Elements
+        const displaySchool = document.getElementById('display-school');
+        const displayName = document.getElementById('display-name');
+        const displayPhoto = document.getElementById('display-photo');
+        const displaySubject = document.getElementById('display-subject');
+        const displayId = document.getElementById('display-id');
+        const displayBlood = document.getElementById('display-blood');
+        const customLogo = document.getElementById('custom-logo');
+        const defaultLogo = document.getElementById('default-logo');
+
+        // Initial generation
+        window.onload = () => {
+            regenerateAutomaticFields();
+        };
+
+        // Event Listeners for Live Updates
+        inputSchool.addEventListener('input', (e) => {
+            displaySchool.innerText = e.target.value || "NATIONAL TEACHER ACADEMY";
+        });
+
+        inputName.addEventListener('input', (e) => {
+            displayName.innerText = e.target.value || "Dr. Albert Smith";
+        });
+
+        inputPhoto.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    displayPhoto.src = e.target.result;
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        inputLogo.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    customLogo.src = e.target.result;
+                    customLogo.classList.remove('hidden');
+                    defaultLogo.classList.add('hidden');
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        function regenerateAutomaticFields() {
+            // Generate Random ID
+            const randomNum = Math.floor(100000 + Math.random() * 900000);
+            displayId.innerText = `TCH-${randomNum}`;
+
+            // Pick Random Subject
+            const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+            displaySubject.innerText = randomSubject;
+
+            // Pick Random Blood Group
+            const randomBlood = bloodGroups[Math.floor(Math.random() * bloodGroups.length)];
+            displayBlood.innerText = randomBlood;
+        }
+
+        async function downloadIDCard() {
+            const card = document.getElementById('id-card');
+            const overlay = document.getElementById('loading-overlay');
+            
+            overlay.classList.remove('hidden');
+
+            try {
+                // Use html2canvas to capture the element
+                // scale: 3 ensures high resolution for printing
+                const canvas = await html2canvas(card, {
+                    scale: 3,
+                    useCORS: true,
+                    backgroundColor: null,
+                    logging: false
+                });
+
+                // Convert to data URL
+                const image = canvas.toDataURL("image/png", 1.0);
+                
+                // Create a temporary link to trigger download
+                const link = document.createElement('a');
+                const teacherName = inputName.value.replace(/\s+/g, '_') || "Teacher";
+                link.download = `ID_Card_${teacherName}.png`;
+                link.href = image;
+                link.click();
+            } catch (err) {
+                console.error("Error generating image:", err);
+                alert("Sorry, there was an error generating your ID card PNG.");
+            } finally {
+                overlay.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
+
